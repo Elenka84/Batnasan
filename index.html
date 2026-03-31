@@ -6,13 +6,15 @@
   <title>Калькулятор ремонта кофемашин</title>
   <style>
     :root {
-      --bg: #f6f8fb;
+      --bg: #f6f7fb;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --accent: #2563eb;
-      --line: #e5e7eb;
-      --ok: #0f766e;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+      --accent2: #06b6d4;
+      --line: rgba(15, 23, 42, 0.10);
+      --ok: #047857;
+      --shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
     }
 
     * {
@@ -33,18 +35,32 @@
       padding: 0 16px;
     }
 
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 20px 18px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(900px 260px at 20% 0%, rgba(79, 70, 229, 0.18), transparent 60%),
+        radial-gradient(700px 240px at 90% 20%, rgba(6, 182, 212, 0.16), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.96));
+      box-shadow: var(--shadow);
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 18px;
       margin-bottom: 16px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
     }
 
     h1 {
       margin: 0 0 8px;
-      font-size: 1.6rem;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
     }
 
     h2 {
@@ -56,6 +72,31 @@
       margin: 0;
       color: var(--muted);
       font-size: 0.95rem;
+    }
+
+    .pillRow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.9);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .pill strong {
+      color: var(--text);
+      font-weight: 700;
     }
 
     .row {
@@ -73,10 +114,44 @@
     select, input[type="number"] {
       width: 100%;
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px;
       font-size: 0.96rem;
       background: #fff;
+      outline: none;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: rgba(79, 70, 229, 0.45);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.85);
+    }
+
+    .segBtn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 10px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 650;
+    }
+
+    .segBtn[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(79, 70, 229, 0.15), rgba(6, 182, 212, 0.14));
+      color: var(--text);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
     }
 
     .list {
@@ -90,9 +165,10 @@
       justify-content: space-between;
       align-items: center;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      background: #fcfcfd;
+      border-radius: 14px;
+      padding: 0;
+      background: linear-gradient(180deg, #ffffff, #fcfcff);
+      transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
     }
 
     .item label {
@@ -103,6 +179,65 @@
       width: 100%;
       justify-content: space-between;
       font-size: 0.95rem;
+      padding: 10px 12px;
+      border-radius: 14px;
+      user-select: none;
+    }
+
+    .item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+      border-color: rgba(79, 70, 229, 0.22);
+    }
+
+    .item.isChecked {
+      border-color: rgba(79, 70, 229, 0.45);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.14);
+      background: linear-gradient(180deg, rgba(79, 70, 229, 0.06), rgba(6, 182, 212, 0.04));
+    }
+
+    .optLeft {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .optTitle {
+      display: inline-block;
+      min-width: 0;
+    }
+
+    .optMark {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      background: rgba(255,255,255,0.9);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.9);
+      flex: 0 0 auto;
+      position: relative;
+    }
+
+    .item.isChecked .optMark {
+      border-color: rgba(79, 70, 229, 0.55);
+      background: rgba(79, 70, 229, 0.16);
+    }
+
+    .item.isChecked .optMark::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+    }
+
+    .optInput {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
     }
 
     .price {
@@ -110,6 +245,19 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       margin-left: 10px;
+    }
+
+    .priceHint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(2, 132, 199, 0.06);
+      color: #075985;
+      font-size: 0.9rem;
+      margin-top: 8px;
     }
 
     .totals {
@@ -129,6 +277,62 @@
       color: var(--ok);
     }
 
+    .estimateBox {
+      display: grid;
+      gap: 10px;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid rgba(79, 70, 229, 0.18);
+      background:
+        radial-gradient(700px 220px at 20% 0%, rgba(79, 70, 229, 0.12), transparent 60%),
+        radial-gradient(620px 220px at 90% 30%, rgba(6, 182, 212, 0.10), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.98));
+    }
+
+    .estimateTitle {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+    }
+
+    .estimateTitle .label {
+      font-weight: 750;
+    }
+
+    .estimateTitle .value {
+      font-weight: 800;
+      color: var(--ok);
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.9);
+    }
+
+    summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 650;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .fineprint {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
     .note {
       margin-top: 8px;
       color: var(--muted);
@@ -139,56 +343,96 @@
       display: flex;
       gap: 10px;
       margin-top: 12px;
+      flex-wrap: wrap;
     }
 
     button {
       border: 1px solid var(--line);
       background: white;
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
       font-size: 0.95rem;
     }
 
     button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-color: rgba(79, 70, 229, 0.35);
       color: #fff;
+    }
+
+    .checkline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,0.9);
+      margin-top: 10px;
+    }
+
+    .checkline .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
     }
 
     @media (max-width: 720px) {
       .row {
         grid-template-columns: 1fr;
       }
+      .segmented {
+        grid-template-columns: 1fr;
+      }
+      .estimateTitle {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .estimateTitle .value {
+        text-align: left;
+      }
     }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <section class="card">
-      <h1>Калькулятор стоимости ремонта кофемашин</h1>
-      <p class="sub">Автоматические и встраиваемые модели. Выберите тип, неисправности и дополнительные работы.</p>
+    <section class="hero">
+      <h1>Предварительная оценка ремонта кофемашины</h1>
+      <p class="sub">Без «шок‑сумм»: показываем диапазон цены и логичную разбивку. Точная стоимость подтверждается после диагностики.</p>
+      <div class="pillRow">
+        <span class="pill"><strong>3–5 мин</strong> на расчет</span>
+        <span class="pill"><strong>от–до</strong> вместо одной цифры</span>
+        <span class="pill"><strong>диагностика</strong> может быть бесплатно при ремонте</span>
+      </div>
     </section>
 
     <section class="card">
       <h2>1) Параметры заказа</h2>
       <div class="row">
         <div class="field">
-          <label for="machineType">Тип кофемашины</label>
-          <select id="machineType">
-            <option value="automatic">Автоматическая кофемашина</option>
-            <option value="builtIn">Встраиваемая кофемашина</option>
-          </select>
+          <label>Тип кофемашины</label>
+          <div class="segmented" role="group" aria-label="Тип кофемашины">
+            <button class="segBtn" id="typeAutomaticBtn" type="button" aria-pressed="true">Автоматическая</button>
+            <button class="segBtn" id="typeBuiltInBtn" type="button" aria-pressed="false">Встраиваемая</button>
+          </div>
         </div>
         <div class="field">
-          <label for="diagnostics">Диагностика (фиксированно)</label>
+          <label for="diagnostics">Диагностика</label>
           <input id="diagnostics" type="number" min="0" step="100" value="1000">
+          <div class="checkline">
+            <input id="freeDiag" type="checkbox" checked>
+            <div>
+              <div><strong>Диагностика бесплатно при ремонте</strong></div>
+              <div class="muted">Если выбраны работы по ремонту — диагностика не добавляется к итогу.</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="card">
       <h2>2) Частые поломки</h2>
+      <div class="priceHint">Показываем <strong>примерный диапазон</strong> стоимости работ без учета запчастей (если они понадобятся).</div>
       <div id="faultsList" class="list"></div>
     </section>
 
@@ -199,11 +443,21 @@
 
     <section class="card">
       <h2>4) Итог</h2>
-      <div class="totals">
-        <div class="line"><span>Диагностика</span><span id="diagTotal">0 ₽</span></div>
-        <div class="line"><span>Ремонт по поломкам</span><span id="faultsTotal">0 ₽</span></div>
-        <div class="line"><span>Дополнительные работы</span><span id="extrasTotal">0 ₽</span></div>
-        <div class="line"><strong>Итого</strong><strong id="grandTotal">0 ₽</strong></div>
+      <div class="estimateBox">
+        <div class="estimateTitle">
+          <div class="label">Предварительная оценка</div>
+          <div class="value" id="grandEstimate">0 ₽</div>
+        </div>
+        <p class="fineprint" id="estimateFineprint">Выберите поломки и работы — появится диапазон стоимости.</p>
+        <details>
+          <summary>Показать расчет</summary>
+          <div class="totals" style="margin-top: 10px;">
+            <div class="line"><span>Диагностика</span><span id="diagTotal">0 ₽</span></div>
+            <div class="line"><span>Ремонт по поломкам</span><span id="faultsTotal">0 ₽</span></div>
+            <div class="line"><span>Дополнительные работы</span><span id="extrasTotal">0 ₽</span></div>
+            <div class="line"><strong>Итого (диапазон)</strong><strong id="grandTotal">0 ₽</strong></div>
+          </div>
+        </details>
       </div>
       <div class="btns">
         <button id="resetBtn">Сбросить выбор</button>
@@ -216,34 +470,35 @@
   <script>
     const money = new Intl.NumberFormat("ru-RU");
 
+    const machineTypeEl = { value: "automatic" };
     const faultsByType = {
       automatic: [
-        { id: "pump", title: "Не качает воду / слабое давление", price: 3500 },
-        { id: "grinder", title: "Не работает кофемолка", price: 4200 },
-        { id: "brew", title: "Ошибка заварочного блока", price: 3800 },
-        { id: "leak", title: "Протечка корпуса", price: 3000 },
-        { id: "steam", title: "Не подает пар / молочную пену", price: 3400 },
-        { id: "electronics", title: "Сбой электроники / платы", price: 5500 }
+        { id: "pump", title: "Не качает воду / слабое давление", min: 2500, max: 4500 },
+        { id: "grinder", title: "Не работает кофемолка", min: 3200, max: 5200 },
+        { id: "brew", title: "Ошибка заварочного блока", min: 2800, max: 5200 },
+        { id: "leak", title: "Протечка корпуса", min: 2200, max: 4800 },
+        { id: "steam", title: "Не подает пар / молочную пену", min: 2600, max: 5200 },
+        { id: "electronics", title: "Сбой электроники / платы", min: 3800, max: 8500 }
       ],
       builtIn: [
-        { id: "module", title: "Не включается модуль управления", price: 7000 },
-        { id: "sensor", title: "Ошибка датчиков воды/температуры", price: 4800 },
-        { id: "hydro", title: "Проблема гидросистемы", price: 5200 },
-        { id: "group", title: "Заклинивание заварочного узла", price: 6000 },
-        { id: "steamBuilt", title: "Не работает капучинатор/пар", price: 4500 },
-        { id: "leakBuilt", title: "Протечка во встроенном блоке", price: 5800 }
+        { id: "module", title: "Не включается модуль управления", min: 5200, max: 11000 },
+        { id: "sensor", title: "Ошибка датчиков воды/температуры", min: 3200, max: 6800 },
+        { id: "hydro", title: "Проблема гидросистемы", min: 3800, max: 8800 },
+        { id: "group", title: "Заклинивание заварочного узла", min: 4200, max: 9800 },
+        { id: "steamBuilt", title: "Не работает капучинатор/пар", min: 3000, max: 7200 },
+        { id: "leakBuilt", title: "Протечка во встроенном блоке", min: 4200, max: 9800 }
       ]
     };
 
     const extras = [
-      { id: "descale", title: "Декальцинация", price: 1500 },
-      { id: "cleaning", title: "Полная чистка и смазка", price: 2200 },
-      { id: "sealKit", title: "Замена уплотнителей (комплект)", price: 1800 },
-      { id: "delivery", title: "Выезд мастера / доставка", price: 1200 }
+      { id: "descale", title: "Декальцинация", min: 1200, max: 1800 },
+      { id: "cleaning", title: "Полная чистка и смазка", min: 1800, max: 2800 },
+      { id: "sealKit", title: "Замена уплотнителей (комплект)", min: 1400, max: 2400 },
+      { id: "delivery", title: "Выезд мастера / доставка", min: 900, max: 1500 }
     ];
 
-    const machineTypeEl = document.getElementById("machineType");
     const diagnosticsEl = document.getElementById("diagnostics");
+    const freeDiagEl = document.getElementById("freeDiag");
     const faultsListEl = document.getElementById("faultsList");
     const extrasListEl = document.getElementById("extrasList");
 
@@ -251,9 +506,19 @@
     const faultsTotalEl = document.getElementById("faultsTotal");
     const extrasTotalEl = document.getElementById("extrasTotal");
     const grandTotalEl = document.getElementById("grandTotal");
+    const grandEstimateEl = document.getElementById("grandEstimate");
+    const estimateFineprintEl = document.getElementById("estimateFineprint");
+
+    const typeAutomaticBtn = document.getElementById("typeAutomaticBtn");
+    const typeBuiltInBtn = document.getElementById("typeBuiltInBtn");
 
     function formatPrice(value) {
       return money.format(value) + " ₽";
+    }
+
+    function formatRange(min, max) {
+      if (min === max) return formatPrice(min);
+      return `${formatPrice(min)} – ${formatPrice(max)}`;
     }
 
     function createRow(item, prefix) {
@@ -261,11 +526,12 @@
       row.className = "item";
       row.innerHTML = `
         <label>
-          <span>
-            <input type="checkbox" data-price="${item.price}" data-key="${prefix}-${item.id}">
-            ${item.title}
+          <span class="optLeft">
+            <span class="optMark" aria-hidden="true"></span>
+            <input class="optInput" type="checkbox" data-min="${item.min}" data-max="${item.max}" data-key="${prefix}-${item.id}">
+            <span class="optTitle">${item.title}</span>
           </span>
-          <span class="price">${formatPrice(item.price)}</span>
+          <span class="price">от ${formatPrice(item.min)}</span>
         </label>
       `;
       return row;
@@ -278,7 +544,7 @@
         const row = createRow(fault, "fault");
         faultsListEl.appendChild(row);
       });
-      bindCheckboxListeners();
+      syncCheckedClasses(faultsListEl);
       calculateTotal();
     }
 
@@ -288,42 +554,105 @@
         const row = createRow(extra, "extra");
         extrasListEl.appendChild(row);
       });
+      syncCheckedClasses(extrasListEl);
     }
 
-    function getCheckedSum(container) {
+    function getCheckedRange(container) {
       const checked = container.querySelectorAll('input[type="checkbox"]:checked');
-      return Array.from(checked).reduce((sum, cb) => sum + Number(cb.dataset.price), 0);
+      return Array.from(checked).reduce((acc, cb) => {
+        acc.min += Number(cb.dataset.min || 0);
+        acc.max += Number(cb.dataset.max || 0);
+        return acc;
+      }, { min: 0, max: 0 });
+    }
+
+    function anyRepairSelected() {
+      return faultsListEl.querySelectorAll('input[type="checkbox"]:checked').length > 0;
+    }
+
+    function getDiagnosticsCost() {
+      const base = Math.max(0, Number(diagnosticsEl.value) || 0);
+      if (freeDiagEl.checked && anyRepairSelected()) return 0;
+      return base;
     }
 
     function calculateTotal() {
-      const diagnostics = Math.max(0, Number(diagnosticsEl.value) || 0);
-      const faultsTotal = getCheckedSum(faultsListEl);
-      const extrasTotal = getCheckedSum(extrasListEl);
-      const grandTotal = diagnostics + faultsTotal + extrasTotal;
+      const diagnostics = getDiagnosticsCost();
+      const faults = getCheckedRange(faultsListEl);
+      const extras = getCheckedRange(extrasListEl);
+
+      const grandMin = diagnostics + faults.min + extras.min;
+      const grandMax = diagnostics + faults.max + extras.max;
+
+      const faultsLabel = formatRange(faults.min, faults.max);
+      const extrasLabel = formatRange(extras.min, extras.max);
+      const grandLabel = formatRange(grandMin, grandMax);
 
       diagTotalEl.textContent = formatPrice(diagnostics);
-      faultsTotalEl.textContent = formatPrice(faultsTotal);
-      extrasTotalEl.textContent = formatPrice(extrasTotal);
-      grandTotalEl.textContent = formatPrice(grandTotal);
+      faultsTotalEl.textContent = faultsLabel;
+      extrasTotalEl.textContent = extrasLabel;
+      grandTotalEl.textContent = grandLabel;
+      grandEstimateEl.textContent = grandLabel;
+
+      const selectedCount =
+        faultsListEl.querySelectorAll('input[type="checkbox"]:checked').length +
+        extrasListEl.querySelectorAll('input[type="checkbox"]:checked').length;
+
+      if (selectedCount === 0) {
+        estimateFineprintEl.textContent = "Выберите поломки и работы — появится диапазон стоимости.";
+      } else if (freeDiagEl.checked && anyRepairSelected() && (Number(diagnosticsEl.value) || 0) > 0) {
+        estimateFineprintEl.textContent = "Диагностика не добавлена: бесплатно при ремонте.";
+      } else {
+        estimateFineprintEl.textContent = "Это предварительная оценка по работам. Запчасти (если нужны) уточняются после осмотра.";
+      }
     }
 
-    function bindCheckboxListeners() {
-      document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
-        cb.addEventListener("change", calculateTotal);
+    function syncCheckedClasses(container) {
+      container.querySelectorAll(".item").forEach((itemEl) => {
+        const cb = itemEl.querySelector('input[type="checkbox"]');
+        if (!cb) return;
+        itemEl.classList.toggle("isChecked", cb.checked);
+      });
+    }
+
+    function setupOptionClick(container) {
+      container.addEventListener("click", (e) => {
+        const itemEl = e.target.closest(".item");
+        if (!itemEl || !container.contains(itemEl)) return;
+        const cb = itemEl.querySelector('input[type="checkbox"]');
+        if (!cb) return;
+        cb.checked = !cb.checked;
+        itemEl.classList.toggle("isChecked", cb.checked);
+        calculateTotal();
+      });
+
+      container.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const itemEl = e.target.closest(".item");
+        if (!itemEl || !container.contains(itemEl)) return;
+        e.preventDefault();
+        const cb = itemEl.querySelector('input[type="checkbox"]');
+        if (!cb) return;
+        cb.checked = !cb.checked;
+        itemEl.classList.toggle("isChecked", cb.checked);
+        calculateTotal();
       });
     }
 
     function resetAll() {
       diagnosticsEl.value = 1000;
+      freeDiagEl.checked = true;
       document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
         cb.checked = false;
       });
+      syncCheckedClasses(faultsListEl);
+      syncCheckedClasses(extrasListEl);
       calculateTotal();
     }
 
     function fillDemo() {
       resetAll();
-      machineTypeEl.value = "automatic";
+      setMachineType("automatic");
       renderFaults();
 
       const demoChecks = ["fault-pump", "fault-brew", "extra-cleaning"];
@@ -332,17 +661,30 @@
           cb.checked = true;
         }
       });
+      syncCheckedClasses(faultsListEl);
+      syncCheckedClasses(extrasListEl);
       calculateTotal();
     }
 
-    machineTypeEl.addEventListener("change", renderFaults);
+    function setMachineType(type) {
+      machineTypeEl.value = type;
+      typeAutomaticBtn.setAttribute("aria-pressed", String(type === "automatic"));
+      typeBuiltInBtn.setAttribute("aria-pressed", String(type === "builtIn"));
+      renderFaults();
+    }
+
+    typeAutomaticBtn.addEventListener("click", () => setMachineType("automatic"));
+    typeBuiltInBtn.addEventListener("click", () => setMachineType("builtIn"));
+
     diagnosticsEl.addEventListener("input", calculateTotal);
+    freeDiagEl.addEventListener("change", calculateTotal);
     document.getElementById("resetBtn").addEventListener("click", resetAll);
     document.getElementById("demoBtn").addEventListener("click", fillDemo);
 
     renderFaults();
     renderExtras();
-    bindCheckboxListeners();
+    setupOptionClick(faultsListEl);
+    setupOptionClick(extrasListEl);
     calculateTotal();
   </script>
 </body>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор ремонта кофемашин</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --line: #e5e7eb;
+      --ok: #0f766e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.96rem;
+      background: #fff;
+    }
+
+    .list {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fcfcfd;
+    }
+
+    .item label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      width: 100%;
+      justify-content: space-between;
+      font-size: 0.95rem;
+    }
+
+    .price {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      margin-left: 10px;
+    }
+
+    .totals {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.98rem;
+    }
+
+    .line strong {
+      font-size: 1.15rem;
+      color: var(--ok);
+    }
+
+    .note {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .btns {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: white;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    @media (max-width: 720px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h1>Калькулятор стоимости ремонта кофемашин</h1>
+      <p class="sub">Автоматические и встраиваемые модели. Выберите тип, неисправности и дополнительные работы.</p>
+    </section>
+
+    <section class="card">
+      <h2>1) Параметры заказа</h2>
+      <div class="row">
+        <div class="field">
+          <label for="machineType">Тип кофемашины</label>
+          <select id="machineType">
+            <option value="automatic">Автоматическая кофемашина</option>
+            <option value="builtIn">Встраиваемая кофемашина</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="diagnostics">Диагностика (фиксированно)</label>
+          <input id="diagnostics" type="number" min="0" step="100" value="1000">
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2) Частые поломки</h2>
+      <div id="faultsList" class="list"></div>
+    </section>
+
+    <section class="card">
+      <h2>3) Дополнительные работы</h2>
+      <div class="list" id="extrasList"></div>
+    </section>
+
+    <section class="card">
+      <h2>4) Итог</h2>
+      <div class="totals">
+        <div class="line"><span>Диагностика</span><span id="diagTotal">0 ₽</span></div>
+        <div class="line"><span>Ремонт по поломкам</span><span id="faultsTotal">0 ₽</span></div>
+        <div class="line"><span>Дополнительные работы</span><span id="extrasTotal">0 ₽</span></div>
+        <div class="line"><strong>Итого</strong><strong id="grandTotal">0 ₽</strong></div>
+      </div>
+      <div class="btns">
+        <button id="resetBtn">Сбросить выбор</button>
+        <button id="demoBtn" class="primary">Заполнить пример</button>
+      </div>
+      <p class="note">Цены ориентировочные, точная стоимость зависит от бренда, модели и наличия запчастей.</p>
+    </section>
+  </main>
+
+  <script>
+    const money = new Intl.NumberFormat("ru-RU");
+
+    const faultsByType = {
+      automatic: [
+        { id: "pump", title: "Не качает воду / слабое давление", price: 3500 },
+        { id: "grinder", title: "Не работает кофемолка", price: 4200 },
+        { id: "brew", title: "Ошибка заварочного блока", price: 3800 },
+        { id: "leak", title: "Протечка корпуса", price: 3000 },
+        { id: "steam", title: "Не подает пар / молочную пену", price: 3400 },
+        { id: "electronics", title: "Сбой электроники / платы", price: 5500 }
+      ],
+      builtIn: [
+        { id: "module", title: "Не включается модуль управления", price: 7000 },
+        { id: "sensor", title: "Ошибка датчиков воды/температуры", price: 4800 },
+        { id: "hydro", title: "Проблема гидросистемы", price: 5200 },
+        { id: "group", title: "Заклинивание заварочного узла", price: 6000 },
+        { id: "steamBuilt", title: "Не работает капучинатор/пар", price: 4500 },
+        { id: "leakBuilt", title: "Протечка во встроенном блоке", price: 5800 }
+      ]
+    };
+
+    const extras = [
+      { id: "descale", title: "Декальцинация", price: 1500 },
+      { id: "cleaning", title: "Полная чистка и смазка", price: 2200 },
+      { id: "sealKit", title: "Замена уплотнителей (комплект)", price: 1800 },
+      { id: "delivery", title: "Выезд мастера / доставка", price: 1200 }
+    ];
+
+    const machineTypeEl = document.getElementById("machineType");
+    const diagnosticsEl = document.getElementById("diagnostics");
+    const faultsListEl = document.getElementById("faultsList");
+    const extrasListEl = document.getElementById("extrasList");
+
+    const diagTotalEl = document.getElementById("diagTotal");
+    const faultsTotalEl = document.getElementById("faultsTotal");
+    const extrasTotalEl = document.getElementById("extrasTotal");
+    const grandTotalEl = document.getElementById("grandTotal");
+
+    function formatPrice(value) {
+      return money.format(value) + " ₽";
+    }
+
+    function createRow(item, prefix) {
+      const row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML = `
+        <label>
+          <span>
+            <input type="checkbox" data-price="${item.price}" data-key="${prefix}-${item.id}">
+            ${item.title}
+          </span>
+          <span class="price">${formatPrice(item.price)}</span>
+        </label>
+      `;
+      return row;
+    }
+
+    function renderFaults() {
+      const type = machineTypeEl.value;
+      faultsListEl.innerHTML = "";
+      faultsByType[type].forEach((fault) => {
+        const row = createRow(fault, "fault");
+        faultsListEl.appendChild(row);
+      });
+      bindCheckboxListeners();
+      calculateTotal();
+    }
+
+    function renderExtras() {
+      extrasListEl.innerHTML = "";
+      extras.forEach((extra) => {
+        const row = createRow(extra, "extra");
+        extrasListEl.appendChild(row);
+      });
+    }
+
+    function getCheckedSum(container) {
+      const checked = container.querySelectorAll('input[type="checkbox"]:checked');
+      return Array.from(checked).reduce((sum, cb) => sum + Number(cb.dataset.price), 0);
+    }
+
+    function calculateTotal() {
+      const diagnostics = Math.max(0, Number(diagnosticsEl.value) || 0);
+      const faultsTotal = getCheckedSum(faultsListEl);
+      const extrasTotal = getCheckedSum(extrasListEl);
+      const grandTotal = diagnostics + faultsTotal + extrasTotal;
+
+      diagTotalEl.textContent = formatPrice(diagnostics);
+      faultsTotalEl.textContent = formatPrice(faultsTotal);
+      extrasTotalEl.textContent = formatPrice(extrasTotal);
+      grandTotalEl.textContent = formatPrice(grandTotal);
+    }
+
+    function bindCheckboxListeners() {
+      document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener("change", calculateTotal);
+      });
+    }
+
+    function resetAll() {
+      diagnosticsEl.value = 1000;
+      document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.checked = false;
+      });
+      calculateTotal();
+    }
+
+    function fillDemo() {
+      resetAll();
+      machineTypeEl.value = "automatic";
+      renderFaults();
+
+      const demoChecks = ["fault-pump", "fault-brew", "extra-cleaning"];
+      document.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        if (demoChecks.includes(cb.dataset.key)) {
+          cb.checked = true;
+        }
+      });
+      calculateTotal();
+    }
+
+    machineTypeEl.addEventListener("change", renderFaults);
+    diagnosticsEl.addEventListener("input", calculateTotal);
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+    document.getElementById("demoBtn").addEventListener("click", fillDemo);
+
+    renderFaults();
+    renderExtras();
+    bindCheckboxListeners();
+    calculateTotal();
+  </script>
+</body>
+</html>
